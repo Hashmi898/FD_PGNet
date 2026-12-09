@@ -60,7 +60,7 @@ from Data_Detection.lmmse_detector import lmmse_equalize
 
 @dataclass(frozen=True)
 class Config:
-    # Values stated 
+    # Values stated
     M: int = 24
     N: int = 20
     paths: int = 4
@@ -70,7 +70,7 @@ class Config:
     subcarrier_spacing_hz: float = 7.5e3
     snr_db: Tuple[int, ...] = tuple(range(0, 31, 5))
     train_samples: int = 27_000
-    test_frames_per_snr: int = 3_000
+    test_frames_per_snr: int = 1_000
     adam_lr: float = 5.0e-3
 
 
@@ -78,7 +78,7 @@ class Config:
     pilot_doppler_len: int = 2
     pilot_energy: float = 1.0
 
-    
+
     Q: int = 1
     validation_samples: int = 3_000
     epochs: int = 12
@@ -122,9 +122,11 @@ class Config:
     eval_batch_size: int = 100
     lmmse_cg_iterations: int = 200
     lmmse_cg_tolerance: float = 1.0e-6
-    # 3,000 test frames at every SNR (scale factor 1 everywhere).
+    # Test frames per SNR = test_frames_per_snr x scale:
+    # 1,000/1,000/1,000/1,000/2,000/4,000/8,000 at 0/5/10/15/20/25/30 dB;
+    # more frames at high SNR so that enough bit errors are counted.
     ber_frame_scale: Tuple[Tuple[int, int], ...] = (
-        (0, 1), (5, 1), (10, 1), (15, 1), (20, 1), (25, 1), (30, 1),
+        (0, 1), (5, 1), (10, 1), (15, 1), (20, 2), (25, 4), (30, 8),
     )
 
     # Bounds module
@@ -707,8 +709,10 @@ def implementation_assumptions(cfg: Config) -> Dict[str, object]:
             "detector output; no analytic error-probability model anywhere"
         ),
         "BER_sweep_length": (
-            "the counted BER resolves about 1/(400*frames); every SNR uses "
-            f"{cfg.test_frames_per_snr} test frames, identical for every estimator"
+            "the counted BER resolves about 1/(400*frames); test frames per SNR "
+            f"({'/'.join(str(int(s)) for s in cfg.snr_db)} dB): "
+            + "/".join(f"{cfg.frames_at_snr(s):,}" for s in cfg.snr_db)
+            + "; more frames are used at high SNR so that enough bit errors are counted"
         ),
         "FDPGNet_initialisation": (
             "the learned prior head is zero-initialised and the manifold trust "
