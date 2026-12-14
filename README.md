@@ -1,4 +1,6 @@
-# FD-PGNet v2 — Fractional-Doppler Physics-Guided Bayesian Unfolding for OTFS
+# FD-PGNet — Variance-Aware Bayesian Unfolding for Structured Sparse Channel
+Estimation in Fractional-Doppler OTFS Systems
+
 
 Channel estimation and data detection for OTFS with fractional Doppler, using
 a 2×2 unit-energy embedded pilot (no pilot power boost). FD-PGNet v2 is an
